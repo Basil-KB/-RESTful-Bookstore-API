@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Edit Author</title>
+</head>
+<body>
+<h1>Edit Author</h1>
+<form th:action="@{/authors/update/{id}(id=${author.id})}" th:object="${author}" method="post">
+    <table>
+    <tr>
+        <td><label>Name:</label></td>
+        <td><input type="text" th:field="*{name}" required /></td>
+    </tr>
+    <tr>
+        <td><label>Bio:</label></td>
+        <td><textarea th:field="*{bio}"></textarea></td>
+    </tr>
+    <tr>
+	    <td></td>
+	    <td><button type="submit">Update</button></td>
+    </tr>
+</table>
+</form>
+<a href="/authors">Back to Authors List</a>
+</body>
+</html>

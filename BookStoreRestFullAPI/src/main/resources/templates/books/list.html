@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Books List</title>
+    <style>
+        .active {
+            font-weight: bold;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+<h1>Books</h1>
+
+<!-- Filter form -->
+<form th:action="@{/books}" method="get">
+    <input type="text" name="title" placeholder="Search by title" th:value="${title}" />
+    <button type="submit">Filter</button>
+</form>
+
+<!-- Create new book link -->
+<a href="/books/new">Add New Book</a>
+
+<!-- Books table -->
+<table border="1">
+    <thead>
+        <tr>
+            <th>
+                <a th:href="@{/books(page=0, size=${pageSize}, sortBy='id', sortDir=${sortBy == 'id' and sortDir=='asc' ? 'desc' : 'asc'}, title=${title})}">
+                    ID
+                    <span th:text="${sortBy == 'id' ? (sortDir == 'asc' ? '▲' : '▼') : ''}"></span>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{/books(page=0, size=${pageSize}, sortBy='title', sortDir=${sortBy == 'title' and sortDir=='asc' ? 'desc' : 'asc'}, title=${title})}">
+                    Title
+                    <span th:text="${sortBy == 'title' ? (sortDir == 'asc' ? '▲' : '▼') : ''}"></span>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{/books(page=0, size=${pageSize}, sortBy='isbn', sortDir=${sortBy == 'isbn' and sortDir=='asc' ? 'desc' : 'asc'}, title=${title})}">
+                    ISBN
+                    <span th:text="${sortBy == 'isbn' ? (sortDir == 'asc' ? '▲' : '▼') : ''}"></span>
+                </a>
+            </th>
+            <th>
+                <a th:href="@{/books(page=0, size=${pageSize}, sortBy='publishedDate', sortDir=${sortBy == 'publishedDate' and sortDir=='asc' ? 'desc' : 'asc'}, title=${title})}">
+                    Published Date
+                    <span th:text="${sortBy == 'publishedDate' ? (sortDir == 'asc' ? '▲' : '▼') : ''}"></span>
+                </a>
+            </th>
+            <th>Author</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="book : ${bookPage.content}">
+            <td th:text="${book.id}">1</td>
+            <td th:text="${book.title}">Book Title</td>
+            <td th:text="${book.isbn}">1234567890</td>
+            <td th:text="${book.publishedDate}">2025-01-01</td>
+            <td th:text="${book.author != null ? book.author.name : 'N/A'}">Author Name</td>
+            <td>
+                <a th:href="@{/books/edit/{id}(id=${book.id})}">Edit</a> |
+                <a th:href="@{/books/delete/{id}(id=${book.id})}" 
+                   onclick="return confirm('Are you sure you want to delete this book?');">Delete</a>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- Pagination controls -->
+<div>
+    <span th:text="'Page ' + (${bookPage.number} + 1) + ' of ' + ${bookPage.totalPages}"></span>
+</div>
+
+<ul>
+    <li th:if="${!bookPage.first}">
+        <a th:href="@{/books(page=${bookPage.number - 1}, size=${pageSize}, sortBy=${sortBy}, sortDir=${sortDir}, title=${title})}">Previous</a>
+    </li>
+
+    <li th:each="i : ${#numbers.sequence(0, bookPage.totalPages - 1)}"
+        th:classappend="${i == bookPage.number} ? 'active'">
+        <a th:href="@{/books(page=${i}, size=${pageSize}, sortBy=${sortBy}, sortDir=${sortDir}, title=${title})}" 
+           th:text="${i + 1}">1</a>
+    </li>
+
+    <li th:if="${!bookPage.last}">
+        <a th:href="@{/books(page=${bookPage.number + 1}, size=${pageSize}, sortBy=${sortBy}, sortDir=${sortDir}, title=${title})}">Next</a>
+    </li>
+</ul>
+
+</body>
+</html>
